@@ -3,6 +3,8 @@ import pluralize from "pluralize";
 import { RunData } from "@/lib/interfaces";
 import { calculateYearLongestStreak, isLeapYear } from "@/lib/utils";
 import EffortDot from "./EffortDot";
+import WeekdayRhythm from "./WeekdayRhythm";
+import YearPace from "./YearPace";
 
 const effortShades = {
   easy: "rgb(255 138 61 / 0.35)",
@@ -105,6 +107,8 @@ export default function Stats({
         />
       </div>
 
+      <YearPace year={year} runs={runs} />
+
       <div className="flex flex-col gap-4">
         <h3 className="text-sm font-medium text-white/80">Effort mix</h3>
         <div className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-white/6">
@@ -143,6 +147,8 @@ export default function Stats({
           ))}
         </div>
       </div>
+
+      <WeekdayRhythm year={year} runs={runs} />
 
       <div className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between">
