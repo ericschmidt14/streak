@@ -1,7 +1,7 @@
-import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import AmbientBackground from "@/components/AmbientBackground";
 import Providers from "@/components/Providers";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,13 +22,13 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Streak",
+  title: "streak",
   description:
     "streak noun [C] (SERIES) – something that happens or is done over a period of time without a break.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Streak",
+    title: "streak",
   },
   icons: { apple: "/icons/icon-192x192.png" },
   manifest: "/manifest.json",
