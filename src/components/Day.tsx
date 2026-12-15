@@ -1,6 +1,9 @@
 import dayjs from "dayjs";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import { useStreakContext } from "@/context/StreakContext";
+import EffortDot, { DotTone } from "./EffortDot";
+
+dayjs.extend(isSameOrBefore);
 
 export default function Day({
   date,
@@ -15,45 +18,46 @@ export default function Day({
   isInCurrentStreak?: boolean;
   isToday?: boolean;
 }) {
-  const { selectedRun, selectRun, calendarView } = useStreakContext();
+  const { selectedRun, selectRun, view } = useStreakContext();
 
   const isSelected = selectedRun?.date === date;
-  const size = `${(effort ? effort + 1 : 1) * (calendarView ? 2.4 : 4)}px`;
-  const bg =
-    isInCurrentStreak && isInLongestStreak
-      ? "linear-gradient(75deg, var(--red) 0%, var(--blue) 100%)"
-      : isInCurrentStreak
-      ? "var(--red)"
-      : isInLongestStreak
-      ? "var(--blue)"
-      : effort
-      ? "rgba(255, 255, 255, 1)"
-      : "rgba(255, 255, 255, 0.1)";
-
-  dayjs.extend(isSameOrBefore);
   const isPastOrToday = dayjs(date).isSameOrBefore(dayjs(), "day");
 
+  const tone: DotTone =
+    isInCurrentStreak && isInLongestStreak
+      ? "both"
+      : isInCurrentStreak
+        ? "current"
+        : isInLongestStreak
+          ? "longest"
+          : effort
+            ? "run"
+            : isPastOrToday
+              ? "empty"
+              : "future";
+
   return (
-    <div
-      className={`aspect-square max-w-8 max-h-8 flex items-center justify-center transition-all duration-300 hover:opacity-80 ${
-        isPastOrToday && "cursor-pointer"
-      }`}
-      onClick={() =>
-        isPastOrToday
-          ? selectRun(effort ? { date, effort } : { date, effort: 1 })
-          : undefined
-      }
+    <button
+      type="button"
+      disabled={!isPastOrToday}
+      aria-label={dayjs(date).format("D MMMM YYYY")}
+      aria-current={isToday ? "date" : undefined}
+      onClick={() => selectRun({ date, effort: effort ?? 1 })}
+      className="group relative flex aspect-square max-h-8 max-w-8 items-center justify-center rounded-full outline-none enabled:cursor-pointer focus-visible:ring-2 focus-visible:ring-accent/60"
     >
-      <div
-        className={`rounded-full ${
-          isSelected && "ring-2 ring-orange-500 shadow-xl shadow-orange-500"
-        } ${isToday && "border border-white shadow-xl shadow-white"} `}
-        style={{
-          width: size,
-          height: size,
-          background: bg,
-        }}
+      {(isToday || isSelected) && (
+        <span
+          className={`absolute inset-[12%] rounded-full ring-[1.5px] ${
+            isSelected ? "ring-accent" : "ring-white/60"
+          }`}
+        />
+      )}
+      <EffortDot
+        effort={effort}
+        tone={tone}
+        unit={view === "calendar" ? 2.4 : 4}
+        className="group-enabled:group-hover:scale-125"
       />
-    </div>
+    </button>
   );
 }

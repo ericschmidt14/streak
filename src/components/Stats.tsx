@@ -1,73 +1,66 @@
-import { BarChart } from "@mantine/charts";
 import dayjs from "dayjs";
 import pluralize from "pluralize";
 import { RunData } from "@/lib/interfaces";
 import { calculateYearLongestStreak, isLeapYear } from "@/lib/utils";
-import Info from "./Info";
+import EffortDot from "./EffortDot";
 
-interface YearStats {
-  totalRuns: number;
-  easyRuns: number;
-  moderateRuns: number;
-  hardRuns: number;
-  daysWithoutRuns: number;
-  daysInYear: number;
-  longestStreakOfYear: number;
-  monthlyEffort: Array<{ month: string; effort: number; runs: number }>;
-  runDistribution: Array<{
-    name: string;
-    Easy: number;
-    Moderate: number;
-    Hard: number;
-    "No Runs": number;
-  }>;
-}
+const effortShades = {
+  easy: "rgb(255 138 61 / 0.35)",
+  moderate: "rgb(255 138 61 / 0.65)",
+  hard: "var(--color-accent)",
+};
 
-function calculateYearStats(runs: RunData[], year: number): YearStats {
+function calculateYearStats(runs: RunData[], year: number) {
   const daysInYear = isLeapYear(year) ? 366 : 365;
-
   const yearRuns = runs.filter((run) => dayjs(run.date).year() === year);
 
-  const totalRuns = yearRuns.length;
-  const easyRuns = yearRuns.filter((run) => run.effort === 1).length;
-  const moderateRuns = yearRuns.filter((run) => run.effort === 3).length;
-  const hardRuns = yearRuns.filter((run) => run.effort >= 5).length;
-
-  const monthlyEffort = Array.from({ length: 12 }).map((_, monthIndex) => {
-    const monthName = dayjs().month(monthIndex).format("MMMM");
+  const monthly = Array.from({ length: 12 }).map((_, monthIndex) => {
     const monthRuns = yearRuns.filter(
-      (run) => dayjs(run.date).month() === monthIndex
+      (run) => dayjs(run.date).month() === monthIndex,
     );
-    const effort = monthRuns.reduce((sum, run) => sum + run.effort, 0);
-    const runsCount = monthRuns.length;
-    return { month: monthName, effort, runs: runsCount };
+    return {
+      month: dayjs().month(monthIndex).format("MMM"),
+      effort: monthRuns.reduce((sum, run) => sum + run.effort, 0),
+      runs: monthRuns.length,
+    };
   });
 
-  const longestStreakOfYear = calculateYearLongestStreak(runs, year);
-
-  const daysWithoutRuns = daysInYear - totalRuns;
-
-  const runDistribution = [
-    {
-      name: "Distribution",
-      Easy: easyRuns,
-      Moderate: moderateRuns,
-      Hard: hardRuns,
-      "No Runs": daysWithoutRuns,
-    },
-  ];
-
   return {
-    totalRuns,
-    easyRuns,
-    moderateRuns,
-    hardRuns,
-    daysWithoutRuns,
     daysInYear,
-    longestStreakOfYear,
-    monthlyEffort,
-    runDistribution,
+    totalRuns: yearRuns.length,
+    easyRuns: yearRuns.filter((run) => run.effort === 1).length,
+    moderateRuns: yearRuns.filter((run) => run.effort === 3).length,
+    hardRuns: yearRuns.filter((run) => run.effort >= 5).length,
+    longestStreakOfYear: calculateYearLongestStreak(runs, year),
+    monthly,
   };
+}
+
+function StatTile({
+  label,
+  value,
+  detail,
+  icon,
+}: {
+  label: string;
+  value: string | number;
+  detail?: string;
+  icon?: React.ReactNode;
+}) {
+  return (
+    <div className="tile flex flex-col gap-3 rounded-2xl p-4">
+      <div className="flex items-center justify-between">
+        <p className="eyebrow">{label}</p>
+        {icon}
+      </div>
+      <div className="flex items-baseline gap-1.5">
+        <span className="font-mono text-3xl leading-none font-medium tracking-tighter text-white tabular-nums">
+          {value}
+        </span>
+        {detail && <span className="text-sm text-white/45">{detail}</span>}
+      </div>
+    </div>
+  );
 }
 
 export default function Stats({
@@ -78,85 +71,112 @@ export default function Stats({
   runs: RunData[];
 }) {
   const stats = calculateYearStats(runs, year);
-
   const runPercentage = Math.round((stats.totalRuns / stats.daysInYear) * 100);
+  const maxEffort = Math.max(...stats.monthly.map((m) => m.effort), 1);
+  const now = dayjs();
+
+  const distribution = [
+    { label: "Easy", count: stats.easyRuns, color: effortShades.easy },
+    {
+      label: "Moderate",
+      count: stats.moderateRuns,
+      color: effortShades.moderate,
+    },
+    { label: "Hard", count: stats.hardRuns, color: effortShades.hard },
+  ];
 
   return (
-    <div className="flex flex-col gap-16 py-4">
-      <div className="flex flex-col gap-4">
-        <h3 className="text-lg">Statistics</h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col gap-2">
-            <Info
-              label="Easy Runs"
-              value={String(stats.easyRuns)}
-              color={"mantine-color-blue-5"}
-            />
-            <Info
-              label="Moderate Runs"
-              value={String(stats.moderateRuns)}
-              color={"mantine-color-orange-5"}
-            />
-            <Info
-              label="Hard Runs"
-              value={String(stats.hardRuns)}
-              color={"mantine-color-red-5"}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Info
-              label="Total Runs"
-              value={`${stats.totalRuns} / ${stats.daysInYear} (${runPercentage}%)`}
-              color="white"
-              alignRight
-            />
-            <Info
-              label="Longest Streak"
-              value={`${stats.longestStreakOfYear} ${pluralize(
-                "day",
-                stats.longestStreakOfYear
-              )}`}
-              color="white"
-              alignRight
-            />
-          </div>
-        </div>
-        <BarChart
-          h={4}
-          data={stats.runDistribution}
-          type="percent"
-          dataKey="name"
-          series={[
-            { name: "Easy", label: "Easy", color: "blue.5" },
-            { name: "Moderate", label: "Moderate", color: "orange.5" },
-            { name: "Hard", label: "Hard", color: "red.5" },
-            { name: "No Runs", label: "No Runs", color: "dark.7" },
-          ]}
-          orientation="vertical"
-          gridAxis="none"
-          withTooltip={false}
-          withYAxis={false}
-          withXAxis={false}
+    <div className="flex flex-col gap-8">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatTile
+          label="Runs"
+          value={stats.totalRuns}
+          detail={`/ ${stats.daysInYear}`}
+        />
+        <StatTile label="Run days" value={`${runPercentage}%`} />
+        <StatTile
+          label="Best streak"
+          value={stats.longestStreakOfYear}
+          detail={pluralize("day", stats.longestStreakOfYear)}
+        />
+        <StatTile
+          label="Rest days"
+          value={stats.daysInYear - stats.totalRuns}
         />
       </div>
-      <div className="flex flex-col flex-1">
-        <h3 className="text-lg">Monthly Effort</h3>
-        <BarChart
-          h={240}
-          data={stats.monthlyEffort}
-          dataKey="month"
-          series={[
-            { name: "effort", label: "Combined Effort", color: "blue.5" },
-          ]}
-          maxBarWidth={4}
-          withYAxis={false}
-          withTooltip={false}
-          gridAxis="none"
-          xAxisProps={{
-            tickFormatter: (value: string) =>
-              value ? value.substring(0, 1) : value,
-          }}
-        />
+
+      <div className="flex flex-col gap-4">
+        <h3 className="text-sm font-medium text-white/80">Effort mix</h3>
+        <div className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-white/6">
+          {distribution.map(
+            (d) =>
+              d.count > 0 && (
+                <div
+                  key={d.label}
+                  className="h-full rounded-full transition-all duration-700"
+                  style={{
+                    width: `${(d.count / stats.daysInYear) * 100}%`,
+                    background: d.color,
+                  }}
+                />
+              ),
+          )}
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {distribution.map((d, i) => (
+            <div key={d.label} className="flex items-center gap-3">
+              <span className="flex size-6 items-center justify-center">
+                <EffortDot effort={i * 2 + 1} tone="run" unit={3} />
+              </span>
+              <div className="flex flex-col">
+                <span className="font-mono text-lg leading-tight text-white tabular-nums">
+                  {d.count}
+                </span>
+                <span className="text-xs text-white/45">{d.label}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between">
+          <h3 className="text-sm font-medium text-white/80">Monthly effort</h3>
+          <p className="eyebrow">Combined effort score</p>
+        </div>
+        <div className="grid h-48 grid-cols-12 items-end gap-2 md:gap-3">
+          {stats.monthly.map((m, i) => {
+            const isCurrent = now.year() === year && now.month() === i;
+            return (
+              <div
+                key={m.month}
+                className="flex h-full flex-col items-center justify-end gap-2"
+                title={`${m.month}: ${m.runs} ${pluralize("run", m.runs)}, effort ${m.effort}`}
+              >
+                <span className="font-mono text-[10px] text-white/40 tabular-nums">
+                  {m.effort > 0 ? m.effort : ""}
+                </span>
+                <div
+                  className={`w-full max-w-6 rounded-full transition-all duration-700 ${
+                    isCurrent
+                      ? "bg-accent shadow-(--glow-accent)"
+                      : "bg-white/25"
+                  }`}
+                  style={{
+                    height: `${Math.max((m.effort / maxEffort) * 100, 2)}%`,
+                  }}
+                />
+                <span
+                  className={`font-mono text-[10px] ${
+                    isCurrent ? "text-accent" : "text-white/40"
+                  }`}
+                >
+                  {m.month.substring(0, 1)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

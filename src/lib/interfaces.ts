@@ -19,3 +19,5 @@ export interface StreakResult {
   currentStreakDates: string[];
   streakHistory: number[];
 }
+
+export type ViewMode = "grid" | "calendar" | "stats";

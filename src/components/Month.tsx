@@ -2,6 +2,8 @@ import { useStreakContext } from "@/context/StreakContext";
 import { isLeapYear } from "@/lib/utils";
 import Day from "./Day";
 
+const weekdays = ["M", "T", "W", "T", "F", "S", "S"];
+
 export default function Month({
   name,
   index,
@@ -11,7 +13,7 @@ export default function Month({
   index: number;
   year: number;
 }) {
-  const { calendarView, runs, longestStreakDates, currentStreakDates } =
+  const { view, runs, longestStreakDates, currentStreakDates } =
     useStreakContext();
 
   const days = [
@@ -34,19 +36,14 @@ export default function Month({
     return date.getFullYear() === year && date.getMonth() === index;
   });
 
+  const today = new Date();
+  const isCurrentMonth =
+    today.getFullYear() === year && today.getMonth() === index;
+
   const daysData = Array.from({ length: days[index] }).map((_, dayIndex) => {
     const date = `${year}-${String(index + 1).padStart(2, "0")}-${String(
       dayIndex + 1,
     ).padStart(2, "0")}`;
-
-    const isInLongestStreak = longestStreakDates.includes(date);
-    const isInCurrentStreak = currentStreakDates.includes(date);
-
-    const today = new Date();
-    const isToday =
-      today.getFullYear() === year &&
-      today.getMonth() === index &&
-      today.getDate() === dayIndex + 1;
 
     return (
       <Day
@@ -56,9 +53,9 @@ export default function Month({
           monthData.find((d) => new Date(d.date).getDate() === dayIndex + 1)
             ?.effort
         }
-        isInLongestStreak={isInLongestStreak}
-        isInCurrentStreak={isInCurrentStreak}
-        isToday={isToday}
+        isInLongestStreak={longestStreakDates.includes(date)}
+        isInCurrentStreak={currentStreakDates.includes(date)}
+        isToday={isCurrentMonth && today.getDate() === dayIndex + 1}
       />
     );
   });
@@ -70,21 +67,48 @@ export default function Month({
     )}`,
   ).getDay();
 
-  return calendarView ? (
-    <div>
-      <h3 className="text-sm text-white/50 py-2">{name}</h3>
-      <div className="grid grid-cols-7">
-        {Array.from({ length: (firstDayOfMonth + 6) % 7 }).map(
-          (_, dayIndex) => (
-            <div key={dayIndex} />
-          ),
-        )}
-        {daysData}
+  if (view === "calendar") {
+    return (
+      <div className="flex flex-col gap-2">
+        <h3
+          className={`flex items-baseline justify-between text-sm font-medium ${
+            isCurrentMonth ? "text-white" : "text-white/60"
+          }`}
+        >
+          {name}
+          {monthData.length > 0 && (
+            <span className="font-mono text-[11px] font-normal text-white/35 tabular-nums">
+              {monthData.length}
+            </span>
+          )}
+        </h3>
+        <div className="grid grid-cols-7">
+          {weekdays.map((d, i) => (
+            <div
+              key={i}
+              className="pb-1 text-center font-mono text-[9px] text-white/25"
+            >
+              {d}
+            </div>
+          ))}
+          {Array.from({ length: (firstDayOfMonth + 6) % 7 }).map(
+            (_, dayIndex) => (
+              <div key={`pad-${dayIndex}`} />
+            ),
+          )}
+          {daysData}
+        </div>
       </div>
-    </div>
-  ) : (
-    <div className="grid gap-2 grid-cols-1 grid-rows-[repeat(32,1fr)] lg:grid-cols-[repeat(32,1fr)] lg:grid-rows-1">
-      <div className="aspect-square max-w-8 max-h-8 flex items-center justify-center text-xs text-white/50">
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 grid-rows-[repeat(32,minmax(0,1fr))] gap-1.5 lg:grid-cols-[repeat(32,minmax(0,1fr))] lg:grid-rows-1">
+      <div
+        className={`flex aspect-square max-h-8 max-w-8 items-center justify-center font-mono text-[10px] ${
+          isCurrentMonth ? "text-accent" : "text-white/40"
+        }`}
+      >
         {name.substring(0, 1)}
       </div>
       {daysData}

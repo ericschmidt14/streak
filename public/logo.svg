@@ -5,8 +5,8 @@
     <defs>
         <linearGradient id="paint0_linear_13_90" x1="85.3333" y1="38" x2="59.3333" y2="122"
             gradientUnits="userSpaceOnUse">
-            <stop stop-color="#EC4899" />
-            <stop offset="1" stop-color="#2563EB" />
+            <stop stop-color="#FF8A3D" />
+            <stop offset="1" stop-color="#FF8A3D" />
         </linearGradient>
     </defs>
 </svg>

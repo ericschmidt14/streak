@@ -1,10 +1,11 @@
 import { useStreakContext } from "@/context/StreakContext";
-import FAB from "./FAB";
-import Header from "./Header";
+import Dock from "./Dock";
+import Hero from "./Hero";
 import Loader from "./Loader";
 import Login from "./Login";
-import Overlay from "./Overlay";
-import StreakView from "./StreakView";
+import RunSheet from "./RunSheet";
+import TopBar from "./TopBar";
+import YearPanel from "./YearPanel";
 
 export default function App() {
   const { user, loading } = useStreakContext();
@@ -18,11 +19,14 @@ export default function App() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-items-center w-full min-h-screen font-[family-name:var(--font-geist-sans)]">
-      <Header />
-      <StreakView />
-      <FAB />
-      <Overlay />
+    <div className="flex min-h-dvh w-full flex-col items-center">
+      <TopBar />
+      <main className="flex w-full max-w-5xl flex-col gap-6 px-4 pt-2 pb-36 md:gap-8 md:px-8">
+        <Hero />
+        <YearPanel />
+      </main>
+      <Dock />
+      <RunSheet />
     </div>
   );
 }

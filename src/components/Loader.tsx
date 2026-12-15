@@ -1,15 +1,12 @@
-import Image from "next/image";
+import Logo from "./Logo";
 
 export default function Loader() {
   return (
-    <div className="flex items-center justify-center w-full h-screen">
-      <Image
-        src="/logo.svg"
-        alt="Logo"
-        width={48}
-        height={48}
-        className="animate-bounce"
-      />
+    <div className="flex h-dvh w-full items-center justify-center">
+      <div className="relative flex items-center justify-center">
+        <span className="absolute size-24 animate-breathe rounded-full bg-[radial-gradient(closest-side,rgb(255_138_61/0.25),transparent)]" />
+        <Logo size={44} className="animate-breathe" />
+      </div>
     </div>
   );
 }

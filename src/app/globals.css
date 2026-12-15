@@ -1,7 +1,7 @@
 /*
- * Layer order: Tailwind preflight < Mantine < Tailwind utilities.
- * Mantine is loaded into its own cascade layer so utility classes can
- * override Mantine styles, while preflight cannot reset Mantine components.
+ * Layer order: Tailwind preflight < Mantine < app components < Tailwind utilities.
+ * Mantine lives in its own cascade layer so app styles and utility classes can
+ * override it, while preflight cannot reset Mantine components.
  */
 @layer theme, base, mantine, components, utilities;
 
@@ -10,37 +10,271 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @import "@mantine/core/styles.layer.css";
-@import "@mantine/dates/styles.layer.css";
 @import "@mantine/charts/styles.layer.css";
 
+/* ------------------------------------------------------------------------ */
+/* Design tokens                                                            */
+/* ------------------------------------------------------------------------ */
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  /* The only hue in the app; everything else is neutral ink/white. */
+  --color-accent: #ff8a3d;
+  --color-ink: #080908; /* app background */
+
+  --animate-drift-a: drift-a 28s ease-in-out infinite alternate;
+  --animate-drift-b: drift-b 34s ease-in-out infinite alternate;
+  --animate-drift-c: drift-c 40s ease-in-out infinite alternate;
+  --animate-breathe: breathe 1.8s ease-in-out infinite;
+}
+
 :root {
-  --background: #000000;
-  --foreground: #ffffff;
-  --red: #ec4899;
-  --blue: #2563eb;
+  --glow-accent: 0 0 12px rgb(255 138 61 / 0.55);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
 }
 
+/* ------------------------------------------------------------------------ */
+/* Base                                                                     */
+/* ------------------------------------------------------------------------ */
+
+html {
+  background: var(--color-ink);
+}
+
+/* Transparent so the fixed ambient layer (z -10) shows through. */
 body {
-  color: var(--foreground);
-  background: linear-gradient(180deg, var(--background) 0%, #090e1e 100%);
-  font-family: Arial, Helvetica, sans-serif;
+  background: transparent;
+  color: rgb(255 255 255 / 0.92);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.mantine-ActionIcon-root:disabled {
-  background-color: transparent;
+::selection {
+  background: rgb(255 138 61 / 0.3);
 }
 
-.mantine-Table-tr {
-  border-color: rgba(255, 255, 255, 0.05);
+/* ------------------------------------------------------------------------ */
+/* Glass surfaces & typography helpers                                      */
+/* ------------------------------------------------------------------------ */
+
+/* Level 1: cards that sit directly on the ambient background */
+@utility glass {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.075) 0%,
+    rgb(255 255 255 / 0.03) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 24px 48px -24px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
 }
 
-.mantine-Table-th {
-  padding-left: 0;
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
-  background-color: transparent;
+/* Floating chrome (dock, sheets, top bar): more opaque for legibility */
+@utility glass-strong {
+  background: linear-gradient(
+    180deg,
+    rgb(28 30 28 / 0.72) 0%,
+    rgb(16 18 16 / 0.78) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 24px 64px -16px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
 }
 
-.mantine-Table-td {
-  font-weight: 700;
+/* Level 2: tiles nested inside a glass card */
+@utility tile {
+  background: rgb(255 255 255 / 0.035);
+  border: 1px solid rgb(255 255 255 / 0.05);
+}
+
+/* Small uppercase label used above values and sections */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.45);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Mantine component skin                                                   */
+/* ------------------------------------------------------------------------ */
+
+@layer components {
+  .mantine-Input-input {
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    color: rgb(255 255 255 / 0.92);
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .mantine-Input-input::placeholder {
+    color: rgb(255 255 255 / 0.3);
+  }
+
+  .mantine-Input-input:focus,
+  .mantine-Input-input:focus-within {
+    background: rgb(255 255 255 / 0.06);
+    border-color: rgb(255 138 61 / 0.55);
+    box-shadow: 0 0 0 3px rgb(255 138 61 / 0.12);
+  }
+
+  .mantine-Input-section {
+    color: rgb(255 255 255 / 0.4);
+  }
+
+  .mantine-InputWrapper-label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.5);
+    margin-bottom: 0.375rem;
+  }
+
+  .mantine-Button-root[data-disabled],
+  .mantine-Button-root:disabled {
+    background: rgb(255 255 255 / 0.05);
+    color: rgb(255 255 255 / 0.3);
+  }
+
+  .mantine-ActionIcon-root:disabled,
+  .mantine-ActionIcon-root[data-disabled] {
+    background: transparent;
+    border-color: transparent;
+    color: rgb(255 255 255 / 0.2);
+  }
+
+  /* Dock view switcher */
+  .dock-switch {
+    background: transparent;
+    padding: 0;
+  }
+
+  .dock-switch .mantine-SegmentedControl-indicator {
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    border-radius: 9999px;
+  }
+
+  .dock-switch .mantine-SegmentedControl-label {
+    color: rgb(255 255 255 / 0.45);
+    padding: 0.625rem 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dock-switch .mantine-SegmentedControl-label[data-active],
+  .dock-switch .mantine-SegmentedControl-label[data-active]:hover {
+    color: var(--color-accent);
+  }
+
+  /* Bottom sheet */
+  .sheet-inner {
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  .sheet-content {
+    flex: 0 1 auto;
+    width: 100%;
+    max-width: 34rem;
+    height: auto;
+    max-height: 92dvh;
+    border-radius: 1.75rem 1.75rem 0 0;
+    background: linear-gradient(
+      180deg,
+      rgb(30 32 30 / 0.82) 0%,
+      rgb(14 16 14 / 0.9) 100%
+    );
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-bottom: 0;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 -24px 64px -16px rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+  }
+
+  @media (min-width: 48em) {
+    .sheet-content {
+      margin-bottom: 1.5rem;
+      border-radius: 1.75rem;
+      border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    }
+  }
+
+  .sheet-body {
+    padding: 0;
+  }
+}
+
+/* ------------------------------------------------------------------------ */
+/* Motion                                                                   */
+/* ------------------------------------------------------------------------ */
+
+@keyframes drift-a {
+  from {
+    transform: translate3d(-10%, -6%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(12%, 8%, 0) scale(1.15);
+  }
+}
+
+@keyframes drift-b {
+  from {
+    transform: translate3d(8%, 10%, 0) scale(1.1);
+  }
+  to {
+    transform: translate3d(-12%, -4%, 0) scale(0.95);
+  }
+}
+
+@keyframes drift-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  to {
+    transform: translate3d(-8%, 12%, 0) scale(1.1);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

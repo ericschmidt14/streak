@@ -1,8 +1,15 @@
 import { AuthError, createClient, User } from "@supabase/supabase-js";
 import dayjs from "dayjs";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { VIEW_STORAGE_KEY } from "@/lib/config";
-import { RunData, StreakResult, UserData } from "@/lib/interfaces";
+import { RunData, StreakResult, UserData, ViewMode } from "@/lib/interfaces";
 import { getStreaks } from "@/lib/utils";
 
 const supabase = createClient(
@@ -31,12 +38,20 @@ interface StreakContextValue extends StreakResult {
   user: User | null;
   error: AuthError | null;
   loading: boolean;
-  calendarView: boolean;
-  setCalendarView: React.Dispatch<React.SetStateAction<boolean>>;
+  view: ViewMode;
+  setView: (view: ViewMode) => void;
   currentYear: number;
   setCurrentYear: React.Dispatch<React.SetStateAction<number>>;
   minYear: number;
   maxYear: number;
+}
+
+const VIEW_MODES: ViewMode[] = ["grid", "calendar", "stats"];
+
+function readStoredView(): ViewMode {
+  if (typeof window === "undefined") return "grid";
+  const stored = localStorage.getItem(VIEW_STORAGE_KEY) as ViewMode | null;
+  return stored && VIEW_MODES.includes(stored) ? stored : "grid";
 }
 
 const StreakContext = createContext<StreakContextValue | undefined>(undefined);
@@ -47,62 +62,21 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<AuthError | null>(null);
   const [loading, setLoading] = useState(true);
-  const [calendarView, setCalendarView] = useState(false);
+  const [view, setViewState] = useState<ViewMode>(readStoredView);
   const [runs, setRuns] = useState<RunData[]>([]);
-  const [streaks, setStreaks] = useState<StreakResult>({
-    longestStreak: 0,
-    currentStreak: 0,
-    longestStreakDates: [],
-    currentStreakDates: [],
-    streakHistory: [],
-  });
   const [selectedRun, setSelectedRun] = useState<RunData | null>(null);
   const [currentYear, setCurrentYear] = useState<number>(
     new Date().getFullYear()
   );
-  const [minYear, setMinYear] = useState<number>(new Date().getFullYear());
-  const [maxYear, setMaxYear] = useState<number>(new Date().getFullYear());
 
-  useEffect(() => {
-    fetchUser();
-    const { data: subscription } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        if (session) {
-          setUser(session.user);
-        } else {
-          setUser(null);
-        }
-      }
-    );
+  const streaks = useMemo<StreakResult>(() => getStreaks(runs), [runs]);
+  const maxYear = new Date().getFullYear();
+  const minYear = runs.length > 0 ? dayjs(runs[0].date).year() : maxYear;
 
-    return () => {
-      subscription.subscription.unsubscribe();
-    };
+  const setView = useCallback((next: ViewMode) => {
+    setViewState(next);
+    localStorage.setItem(VIEW_STORAGE_KEY, next);
   }, []);
-
-  useEffect(() => {
-    fetchRuns();
-    const storedView = localStorage.getItem(VIEW_STORAGE_KEY);
-    if (storedView !== null) {
-      console.log(storedView);
-      setCalendarView(storedView === "calendar");
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
-
-  useEffect(() => {
-    setStreaks(getStreaks(runs));
-
-    const today = new Date().getFullYear();
-    if (runs.length > 0) {
-      const firstRunYear = dayjs(runs[0].date).year();
-      setMinYear(firstRunYear);
-    } else {
-      setMinYear(today);
-    }
-    setMaxYear(today);
-  }, [runs]);
 
   const signUp = async (
     email: string,
@@ -157,43 +131,40 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
     setError(error);
   };
 
-  const fetchUser = async () => {
-    setLoading(true);
-    const {
-      data: { session },
-      error,
-    } = await supabase.auth.getSession();
-
-    if (session) {
-      setUser(session.user);
-      const { data: userDetails } = await supabase.auth.getUser();
-      if (userDetails.user?.user_metadata?.display_name) {
-        console.log(`Welcome, ${userDetails.user.user_metadata.display_name}`);
-      }
-    } else {
-      setUser(null);
-    }
-
-    if (error) {
-      console.error("Error fetching session:", error.message);
-    }
-    setLoading(false);
-  };
-
-  const fetchRuns = async () => {
-    if (user) {
-      const { data, error } = await supabase
-        .from("Streak")
-        .select("*")
-        .eq("user_id", user.id);
-
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
       if (error) {
-        console.error("Error fetching runs:", error.message);
-      } else if (data) {
-        setRuns(data.sort((a, b) => dayjs(a.date).diff(dayjs(b.date))));
+        console.error("Error fetching session:", error.message);
       }
-    }
-  };
+      setUser(session ? session.user : null);
+      setLoading(false);
+    });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session ? session.user : null);
+      }
+    );
+
+    return () => {
+      subscription.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("Streak")
+      .select("*")
+      .eq("user_id", user.id)
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Error fetching runs:", error.message);
+        } else if (data) {
+          setRuns(data.sort((a, b) => dayjs(a.date).diff(dayjs(b.date))));
+        }
+      });
+  }, [user]);
 
   const addRun = async (newRun: RunData) => {
     if (!user) {
@@ -282,8 +253,8 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
         user,
         error,
         loading,
-        calendarView,
-        setCalendarView,
+        view,
+        setView,
         currentYear,
         setCurrentYear,
         minYear,
