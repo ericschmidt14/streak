@@ -1,5 +1,5 @@
-import { useStreakContext } from "../context/StreakContext";
-import { isLeapYear } from "../lib/utils";
+import { useStreakContext } from "@/context/StreakContext";
+import { isLeapYear } from "@/lib/utils";
 import Day from "./Day";
 
 export default function Month({

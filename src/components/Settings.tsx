@@ -10,15 +10,15 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { APP_VERSION } from "../config";
-import { useStreakContext } from "../context/StreakContext";
+import { APP_VERSION } from "@/lib/config";
+import { useStreakContext } from "@/context/StreakContext";
 import {
   backdropBlur,
   borderBottom,
   defaultPadding,
   defaultShadow,
   inputStyles,
-} from "../lib/styles";
+} from "@/lib/styles";
 
 export default function Settings({
   open,

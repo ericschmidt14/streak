@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
-import { useStreakContext } from "../context/StreakContext";
+import { useStreakContext } from "@/context/StreakContext";
 
 export default function Day({
   date,

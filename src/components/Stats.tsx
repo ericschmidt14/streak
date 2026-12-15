@@ -1,8 +1,8 @@
 import { BarChart } from "@mantine/charts";
 import dayjs from "dayjs";
 import pluralize from "pluralize";
-import { RunData } from "../lib/interfaces";
-import { calculateYearLongestStreak, isLeapYear } from "../lib/utils";
+import { RunData } from "@/lib/interfaces";
+import { calculateYearLongestStreak, isLeapYear } from "@/lib/utils";
 import Info from "./Info";
 
 interface YearStats {

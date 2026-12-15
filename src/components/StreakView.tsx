@@ -1,5 +1,5 @@
-import { useStreakContext } from "../context/StreakContext";
-import { defaultPadding } from "../lib/styles";
+import { useStreakContext } from "@/context/StreakContext";
+import { defaultPadding } from "@/lib/styles";
 import Year from "./Year";
 
 export default function StreakView() {

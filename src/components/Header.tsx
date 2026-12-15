@@ -4,15 +4,15 @@ import { IconUser } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import pluralize from "pluralize";
 import { useState } from "react";
-import { useStreakContext } from "../context/StreakContext";
+import { useStreakContext } from "@/context/StreakContext";
 import {
   backdropBlur,
   border,
   borderBottom,
   defaultPadding,
   defaultShadow,
-} from "../lib/styles";
-import { hasRunToday } from "../lib/utils";
+} from "@/lib/styles";
+import { hasRunToday } from "@/lib/utils";
 import Info from "./Info";
 import Settings from "./Settings";
 

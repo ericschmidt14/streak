@@ -1,8 +1,8 @@
 import { ActionIcon } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import { useStreakContext } from "../context/StreakContext";
-import { hasRunToday } from "../lib/utils";
+import { useStreakContext } from "@/context/StreakContext";
+import { hasRunToday } from "@/lib/utils";
 
 export default function FAB() {
   const { runs, selectRun } = useStreakContext();

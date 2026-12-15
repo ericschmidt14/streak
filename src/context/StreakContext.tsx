@@ -1,9 +1,9 @@
 import { AuthError, createClient, User } from "@supabase/supabase-js";
 import dayjs from "dayjs";
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { VIEW_STORAGE_KEY } from "../config";
-import { RunData, StreakResult, UserData } from "../lib/interfaces";
-import { getStreaks } from "../lib/utils";
+import { VIEW_STORAGE_KEY } from "@/lib/config";
+import { RunData, StreakResult, UserData } from "@/lib/interfaces";
+import { getStreaks } from "@/lib/utils";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

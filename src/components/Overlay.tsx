@@ -12,8 +12,8 @@ import {
 import dayjs from "dayjs";
 import "dayjs/locale/en";
 import { useEffect, useMemo, useState } from "react";
-import { useStreakContext } from "../context/StreakContext";
-import { disclaimer, effortLevels } from "../lib/data";
+import { useStreakContext } from "@/context/StreakContext";
+import { disclaimer, effortLevels } from "@/lib/data";
 import {
   backdropBlur,
   border,
@@ -22,7 +22,7 @@ import {
   defaultShadow,
   inputStyles,
   segmentedControl,
-} from "../lib/styles";
+} from "@/lib/styles";
 
 export default function Overlay() {
   const { runs, selectedRun, selectRun, addRun, removeRun } =

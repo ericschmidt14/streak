@@ -1,4 +1,4 @@
-import { useStreakContext } from "../context/StreakContext";
+import { useStreakContext } from "@/context/StreakContext";
 import FAB from "./FAB";
 import Header from "./Header";
 import Loader from "./Loader";

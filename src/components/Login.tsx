@@ -10,14 +10,14 @@ import {
 } from "@tabler/icons-react";
 import Image from "next/image";
 import { useState } from "react";
-import { useStreakContext } from "../context/StreakContext";
+import { useStreakContext } from "@/context/StreakContext";
 import {
   backdropBlur,
   border,
   defaultPadding,
   inputStyles,
-} from "../lib/styles";
-import { isValidEmail } from "../lib/utils";
+} from "@/lib/styles";
+import { isValidEmail } from "@/lib/utils";
 
 export default function SignIn() {
   const { signIn, signUp, error } = useStreakContext();

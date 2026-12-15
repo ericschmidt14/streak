@@ -8,9 +8,9 @@ import {
   IconLayoutGrid,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { VIEW_STORAGE_KEY } from "../config";
-import { useStreakContext } from "../context/StreakContext";
-import { segmentedControl } from "../lib/styles";
+import { VIEW_STORAGE_KEY } from "@/lib/config";
+import { useStreakContext } from "@/context/StreakContext";
+import { segmentedControl } from "@/lib/styles";
 import Month from "./Month";
 import Stats from "./Stats";
 
