@@ -1,5 +1,7 @@
+"use client";
 import dayjs from "dayjs";
 import pluralize from "pluralize";
+import { useRef, useState } from "react";
 import { RunData } from "@/lib/interfaces";
 import { isLeapYear } from "@/lib/utils";
 
@@ -39,6 +41,8 @@ export default function YearPace({
 }) {
   const today = dayjs();
   const isCurrentYear = year === today.year();
+  const chartRef = useRef<HTMLDivElement>(null);
+  const [hoverDay, setHoverDay] = useState<number | null>(null);
   const days = isLeapYear(year) ? 366 : 365;
 
   const current = cumulativeRuns(runs, year);
@@ -76,6 +80,41 @@ export default function YearPace({
     </>
   );
 
+  const toX = (day: number) => (day / (days - 1)) * 100;
+  const toY = (value: number) => (1 - value / max) * 100;
+
+  const dayFromPointer = (clientX: number) => {
+    const rect = chartRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return null;
+    const ratio = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+    return Math.round(ratio * (days - 1));
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 7 : 1;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      const start = hoverDay ?? dayIndex;
+      const next = start + (e.key === "ArrowRight" ? step : -step);
+      setHoverDay(Math.min(Math.max(next, 0), days - 1));
+    } else if (e.key === "Escape") {
+      setHoverDay(null);
+    }
+  };
+
+  // Values at the hovered day; this year has no value after today.
+  const hover =
+    hoverDay === null
+      ? null
+      : {
+          day: hoverDay,
+          date: dayjs(`${year}-01-01`).add(hoverDay, "day"),
+          current: hoverDay <= dayIndex ? current[hoverDay] : null,
+          previous: hasPrevious
+            ? previous[Math.min(hoverDay, previous.length - 1)]
+            : null,
+        };
+
   const endX = (dayIndex / (days - 1)) * 100;
   const endY = (1 - currentValue / max) * 100;
   const currentPath = linePath(currentShown, max);
@@ -103,7 +142,22 @@ export default function YearPace({
         </div>
       </div>
 
-      <div className="relative h-40">
+      <div
+        ref={chartRef}
+        role="img"
+        tabIndex={0}
+        aria-label={`Cumulative runs in ${year}${
+          hasPrevious ? ` compared with ${year - 1}` : ""
+        }. Use the arrow keys to inspect single days.`}
+        onPointerDown={(e) => setHoverDay(dayFromPointer(e.clientX))}
+        onPointerMove={(e) => setHoverDay(dayFromPointer(e.clientX))}
+        onPointerLeave={() => setHoverDay(null)}
+        onPointerCancel={() => setHoverDay(null)}
+        onPointerUp={(e) => e.pointerType !== "mouse" && setHoverDay(null)}
+        onKeyDown={onKeyDown}
+        onBlur={() => setHoverDay(null)}
+        className="relative h-40 cursor-crosshair touch-pan-y rounded-lg outline-none select-none focus-visible:ring-2 focus-visible:ring-accent/40"
+      >
         <svg
           viewBox={`0 0 ${days - 1} ${max}`}
           preserveAspectRatio="none"
@@ -155,11 +209,41 @@ export default function YearPace({
           />
         </svg>
 
-        {/* End marker in HTML so it stays round despite the stretched SVG */}
+        {/* Markers in HTML so they stay round despite the stretched SVG */}
         <span
-          className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-(--glow-accent) ring-2 ring-ink"
+          className={`pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-(--glow-accent) ring-2 ring-ink transition-opacity ${
+            hover ? "opacity-0" : "opacity-100"
+          }`}
           style={{ left: `${endX}%`, top: `${endY}%` }}
         />
+
+        {hover && (
+          <>
+            <span
+              className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-white/20"
+              style={{ left: `${toX(hover.day)}%` }}
+            />
+            {hover.previous !== null && (
+              <span
+                className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg-muted ring-2 ring-ink"
+                style={{ left: `${toX(hover.day)}%`, top: `${toY(hover.previous)}%` }}
+              />
+            )}
+            {hover.current !== null && (
+              <span
+                className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-(--glow-accent) ring-2 ring-ink"
+                style={{ left: `${toX(hover.day)}%`, top: `${toY(hover.current)}%` }}
+              />
+            )}
+            <PaceTooltip
+              x={toX(hover.day)}
+              date={hover.date.format("ddd, D MMM")}
+              year={year}
+              current={hover.current}
+              previous={hover.previous}
+            />
+          </>
+        )}
       </div>
 
       <div className="grid grid-cols-12">
@@ -176,6 +260,60 @@ export default function YearPace({
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+function PaceTooltip({
+  x,
+  date,
+  year,
+  current,
+  previous,
+}: {
+  x: number;
+  date: string;
+  year: number;
+  current: number | null;
+  previous: number | null;
+}) {
+  const diff = current !== null && previous !== null ? current - previous : null;
+  // Keep the tooltip inside the chart near the edges.
+  const align =
+    x < 20 ? "translate-x-0" : x > 80 ? "-translate-x-full" : "-translate-x-1/2";
+
+  return (
+    <div
+      className={`pointer-events-none absolute -top-2 z-10 border border-white/10 bg-[rgb(22_23_21/0.97)] shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)] flex min-w-36 -translate-y-full flex-col gap-1.5 rounded-xl px-3 py-2 ${align}`}
+      style={{ left: `${x}%` }}
+    >
+      <p className="eyebrow">{date}</p>
+      <div className="flex items-center justify-between gap-4 font-mono text-xs tabular-nums">
+        <span className="flex items-center gap-1.5 text-fg-muted">
+          <span className="h-0.5 w-3 rounded-full bg-accent" />
+          {year}
+        </span>
+        <span className="text-fg">{current ?? "–"}</span>
+      </div>
+      {previous !== null && (
+        <div className="flex items-center justify-between gap-4 font-mono text-xs tabular-nums">
+          <span className="flex items-center gap-1.5 text-fg-muted">
+            <span className="h-0.5 w-3 rounded-full bg-fg-faint" />
+            {year - 1}
+          </span>
+          <span className="text-fg">{previous}</span>
+        </div>
+      )}
+      {diff !== null && diff !== 0 && (
+        <p
+          className={`border-t border-white/8 pt-1.5 font-mono text-[11px] tabular-nums ${
+            diff > 0 ? "text-accent" : "text-fg-subtle"
+          }`}
+        >
+          {diff > 0 ? "+" : "−"}
+          {Math.abs(diff)} {pluralize("run", Math.abs(diff))}
+        </p>
+      )}
     </div>
   );
 }
