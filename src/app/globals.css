@@ -23,6 +23,17 @@
 
   /* The only hue in the app; everything else is neutral ink/white. */
   --color-accent: #ff8a3d;
+
+  /*
+   * Opaque neutrals for anything containing icons. Icons are built from
+   * overlapping strokes, so semi-transparent colors darken where strokes
+   * cross. These match white at 92/60/45/30/20% on the dark surfaces.
+   */
+  --color-fg: #ececeb;
+  --color-fg-muted: #a2a3a2;
+  --color-fg-subtle: #7e7f7e;
+  --color-fg-faint: #5a5b5a;
+  --color-fg-disabled: #414241;
   --color-ink: #080908; /* app background */
 
   --animate-drift-a: drift-a 28s ease-in-out infinite alternate;
@@ -48,7 +59,7 @@ html {
 /* Transparent so the fixed ambient layer (z -10) shows through. */
 body {
   background: transparent;
-  color: rgb(255 255 255 / 0.92);
+  color: var(--color-fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -136,7 +147,7 @@ body {
   }
 
   .mantine-Input-section {
-    color: rgb(255 255 255 / 0.4);
+    color: var(--color-fg-subtle);
   }
 
   .mantine-InputWrapper-label {
@@ -151,14 +162,14 @@ body {
   .mantine-Button-root[data-disabled],
   .mantine-Button-root:disabled {
     background: rgb(255 255 255 / 0.05);
-    color: rgb(255 255 255 / 0.3);
+    color: var(--color-fg-faint);
   }
 
   .mantine-ActionIcon-root:disabled,
   .mantine-ActionIcon-root[data-disabled] {
     background: transparent;
     border-color: transparent;
-    color: rgb(255 255 255 / 0.2);
+    color: var(--color-fg-disabled);
   }
 
   /* Dock view switcher */
@@ -174,7 +185,7 @@ body {
   }
 
   .dock-switch .mantine-SegmentedControl-label {
-    color: rgb(255 255 255 / 0.45);
+    color: var(--color-fg-subtle);
     padding: 0.625rem 0.875rem;
     display: flex;
     align-items: center;

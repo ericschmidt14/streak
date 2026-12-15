@@ -77,23 +77,23 @@ export default function SettingsSheet({
           size="md"
           variant="subtle"
           color="gray"
-          className="text-white/60"
+          className="text-fg-muted"
           leftSection={<IconLogout size={18} />}
           onClick={() => signOut()}
         >
           Sign out
         </Button>
 
-        <footer className="flex items-center justify-between border-t border-white/6 pt-4 text-xs text-white/40">
+        <footer className="flex items-center justify-between border-t border-white/6 pt-4 text-xs text-fg-subtle">
           <a
             href="https://github.com/ericschmidt14/streak"
-            className="flex items-center gap-1.5 font-mono transition-colors hover:text-white/70"
+            className="flex items-center gap-1.5 font-mono transition-colors hover:text-fg-muted"
           >
             <IconBrandGithub size={14} />v{APP_VERSION}
           </a>
           <a
             href="mailto:streak@ericschmidt.de"
-            className="transition-colors hover:text-white/70"
+            className="transition-colors hover:text-fg-muted"
           >
             Created by E R I C S C H M I D T
           </a>

@@ -83,7 +83,7 @@ function RunForm({ run }: { run: RunData }) {
         <button
           type="button"
           onClick={() => setShowInfo((v) => !v)}
-          className="flex w-fit cursor-pointer items-center gap-1.5 text-xs text-white/45 transition-colors hover:text-white/70"
+          className="flex w-fit cursor-pointer items-center gap-1.5 text-xs text-fg-subtle transition-colors hover:text-fg-muted"
           aria-expanded={showInfo}
         >
           <IconInfoCircle size={14} />
@@ -120,7 +120,7 @@ function RunForm({ run }: { run: RunData }) {
             onClick={() =>
               confirmDelete ? removeRun(run.date) : setConfirmDelete(true)
             }
-            className={`shrink-0 ${confirmDelete ? "" : "text-white/60"}`}
+            className={`shrink-0 ${confirmDelete ? "" : "text-fg-muted"}`}
           >
             {confirmDelete ? "Confirm" : "Delete"}
           </Button>

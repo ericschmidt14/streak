@@ -32,7 +32,7 @@ export default function Sheet({
           color="gray"
           aria-label="Close"
           onClick={onClose}
-          className="-mr-2 text-white/50"
+          className="-mr-2 text-fg-subtle"
         >
           <IconX size={20} />
         </ActionIcon>

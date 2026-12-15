@@ -71,7 +71,7 @@ export default function Hero() {
             <p className="eyebrow">Current streak</p>
             <span
               className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
-                ranToday ? "bg-accent/15 text-accent" : "bg-white/8 text-white/60"
+                ranToday ? "bg-accent/15 text-accent" : "bg-white/8 text-fg-muted"
               }`}
             >
               {status.icon}
@@ -92,7 +92,7 @@ export default function Hero() {
         <article className="glass flex flex-col justify-between gap-4 rounded-3xl p-5">
           <div className="flex items-center justify-between">
             <p className="eyebrow">Longest</p>
-            <IconTrophy size={16} className="text-white/45" />
+            <IconTrophy size={16} className="text-accent" />
           </div>
           <div className="flex flex-col gap-3">
             <div className="flex items-baseline gap-1.5">

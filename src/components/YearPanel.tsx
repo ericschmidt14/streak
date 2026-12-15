@@ -34,7 +34,7 @@ export default function YearPanel() {
               aria-label="Previous year"
               onClick={() => setCurrentYear(currentYear - 1)}
               disabled={currentYear <= minYear}
-              className="text-white/60"
+              className="text-fg-muted"
             >
               <IconChevronLeft size={20} />
             </ActionIcon>
@@ -46,7 +46,7 @@ export default function YearPanel() {
               aria-label="Next year"
               onClick={() => setCurrentYear(currentYear + 1)}
               disabled={currentYear >= maxYear}
-              className="text-white/60"
+              className="text-fg-muted"
             >
               <IconChevronRight size={20} />
             </ActionIcon>

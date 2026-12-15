@@ -87,7 +87,7 @@ export default function Dock() {
             color="gray"
             aria-label="Settings"
             onClick={() => setSettingsOpen(true)}
-            className="text-white/60 hover:text-white"
+            className="text-fg-muted hover:text-fg"
           >
             <IconSettings size={20} />
           </ActionIcon>
