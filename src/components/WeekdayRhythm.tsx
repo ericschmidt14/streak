@@ -43,9 +43,9 @@ export default function WeekdayRhythm({
   }));
 
   const hasRuns = ran.some((n) => n > 0);
-  const minShare = Math.min(...shares.map((s) => s.share));
-  const weakest = shares.filter((s) => s.share === minShare);
-  const allEqual = weakest.length === shares.length;
+  const maxShare = Math.max(...shares.map((s) => s.share));
+  const strongest = shares.filter((s) => s.share === maxShare);
+  const allEqual = strongest.length === shares.length;
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,20 +56,20 @@ export default function WeekdayRhythm({
 
       {hasRuns && !allEqual && (
         <p className="text-sm text-fg-muted">
-          {weakest.length === 1 ? (
+          {strongest.length === 1 ? (
             <>
               <span className="font-medium text-accent">
-                {weakest[0].name}s
+                {strongest[0].name}s
               </span>{" "}
-              are your weakest day at {minShare}%.
+              are your strongest day at {maxShare}%.
             </>
           ) : (
             <>
-              Your weakest days are{" "}
+              Your strongest days are{" "}
               <span className="font-medium text-accent">
-                {weakest.map((w) => `${w.name}s`).join(" and ")}
+                {strongest.map((w) => `${w.name}s`).join(" and ")}
               </span>{" "}
-              at {minShare}%.
+              at {maxShare}%.
             </>
           )}
         </p>
@@ -77,7 +77,7 @@ export default function WeekdayRhythm({
 
       <div className="grid h-36 grid-cols-7 items-end gap-3">
         {shares.map((s, i) => {
-          const isWeakest = hasRuns && !allEqual && s.share === minShare;
+          const isStrongest = hasRuns && !allEqual && s.share === maxShare;
           return (
             <div
               key={i}
@@ -86,7 +86,7 @@ export default function WeekdayRhythm({
             >
               <span
                 className={`font-mono text-[10px] tabular-nums ${
-                  isWeakest ? "text-accent" : "text-fg-subtle"
+                  isStrongest ? "text-accent" : "text-fg-subtle"
                 }`}
               >
                 {s.share}%
@@ -94,14 +94,14 @@ export default function WeekdayRhythm({
               <div className="relative w-full max-w-6 flex-1 overflow-hidden rounded-full bg-white/6">
                 <div
                   className={`absolute inset-x-0 bottom-0 rounded-full transition-all duration-700 ${
-                    isWeakest ? "bg-accent shadow-(--glow-accent)" : "bg-white/25"
+                    isStrongest ? "bg-accent shadow-(--glow-accent)" : "bg-white/25"
                   }`}
                   style={{ height: `${Math.max(s.share, 2)}%` }}
                 />
               </div>
               <span
                 className={`font-mono text-[10px] ${
-                  isWeakest ? "text-accent" : "text-fg-subtle"
+                  isStrongest ? "text-accent" : "text-fg-subtle"
                 }`}
               >
                 {s.short}

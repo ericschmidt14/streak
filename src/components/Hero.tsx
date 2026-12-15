@@ -1,8 +1,16 @@
+"use client";
 import { Sparkline } from "@mantine/charts";
-import { IconCircleCheckFilled, IconFlame, IconTrophy } from "@tabler/icons-react";
+import {
+  IconCircleCheckFilled,
+  IconFlame,
+  IconMedal,
+  IconTrophy,
+} from "@tabler/icons-react";
 import dayjs from "dayjs";
+import Link from "next/link";
 import pluralize from "pluralize";
 import { useStreakContext } from "@/context/StreakContext";
+import { getRecentMilestones } from "@/lib/milestones";
 import { hasRunToday } from "@/lib/utils";
 
 function getGreeting(hour: number) {
@@ -17,6 +25,10 @@ function getGreeting(hour: number) {
 export default function Hero() {
   const { user, runs, currentStreak, longestStreak, streakHistory } =
     useStreakContext();
+
+  const recentMilestones = getRecentMilestones(runs);
+
+
 
   const name = user?.user_metadata.display_name;
   const ranToday = hasRunToday(runs);
@@ -67,16 +79,32 @@ export default function Hero() {
               withGradient
             />
           </div>
-          <div className="relative flex items-center justify-between">
-            <p className="eyebrow">Current streak</p>
-            <span
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
-                ranToday ? "bg-accent/15 text-accent" : "bg-white/8 text-fg-muted"
-              }`}
-            >
-              {status.icon}
-              {status.text}
-            </span>
+          <div className="relative flex items-start justify-between gap-3">
+            <p className="eyebrow pt-1">Current streak</p>
+            <div className="flex flex-col items-end gap-1.5">
+              <span
+                className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
+                  ranToday ? "bg-accent/15 text-accent" : "bg-white/8 text-fg-muted"
+                }`}
+              >
+                {status.icon}
+                {status.text}
+              </span>
+              {recentMilestones.length > 0 && (
+                <Link
+                  href="/profile#milestones"
+                  className="flex cursor-pointer items-center gap-1 rounded-full bg-accent py-1 pr-2.5 pl-2 text-xs font-semibold text-ink shadow-[0_0_20px_rgb(255_138_61/0.35)] transition-transform active:scale-95"
+                >
+                  <IconMedal size={14} />
+                  New milestone · {recentMilestones[0].label}
+                  {recentMilestones.length > 1 && (
+                    <span className="ml-0.5 rounded-full bg-ink/15 px-1.5 font-mono text-[10px]">
+                      +{recentMilestones.length - 1}
+                    </span>
+                  )}
+                </Link>
+              )}
+            </div>
           </div>
           <div className="relative flex items-baseline gap-2">
             <span className="font-mono text-7xl leading-none font-medium tracking-tighter text-accent tabular-nums [text-shadow:0_0_32px_rgb(255_138_61/0.35)]">

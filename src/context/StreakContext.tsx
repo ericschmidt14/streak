@@ -9,7 +9,12 @@ import React, {
   useState,
 } from "react";
 import { VIEW_STORAGE_KEY } from "@/lib/config";
-import { RunData, StreakResult, UserData, ViewMode } from "@/lib/interfaces";
+import {
+  RunData,
+  StreakResult,
+  UserData,
+  ViewMode,
+} from "@/lib/interfaces";
 import { getStreaks } from "@/lib/utils";
 
 const supabase = createClient(

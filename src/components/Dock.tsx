@@ -6,14 +6,14 @@ import {
   IconCheck,
   IconGripHorizontal,
   IconPlus,
-  IconSettings,
+  IconUserCircle,
 } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useStreakContext } from "@/context/StreakContext";
 import { ViewMode } from "@/lib/interfaces";
 import { hasRunToday } from "@/lib/utils";
-import SettingsSheet from "./SettingsSheet";
 
 const views: { value: ViewMode; label: string; icon: React.ReactNode }[] = [
   { value: "grid", label: "Year grid", icon: <IconGripHorizontal size={20} /> },
@@ -25,10 +25,12 @@ const views: { value: ViewMode; label: string; icon: React.ReactNode }[] = [
   { value: "stats", label: "Statistics", icon: <IconChartBar size={20} /> },
 ];
 
-/** Floating glass dock: view switcher, primary action and settings. */
+/** Floating glass dock: view switcher, primary action and profile. */
 export default function Dock() {
   const { runs, selectRun, view, setView } = useStreakContext();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const onProfile = pathname === "/profile";
 
   const today = dayjs().format("YYYY-MM-DD");
   const ranToday = hasRunToday(runs);
@@ -46,8 +48,12 @@ export default function Dock() {
       >
         <div className="glass-strong flex items-center gap-1 rounded-full p-1.5">
           <SegmentedControl
-            value={view}
-            onChange={(v) => setView(v as ViewMode)}
+            // No segment is active while the profile page is open.
+            value={onProfile ? "" : view}
+            onChange={(v) => {
+              setView(v as ViewMode);
+              if (onProfile) router.push("/");
+            }}
             radius="xl"
             withItemsBorders={false}
             classNames={{ root: "dock-switch" }}
@@ -81,22 +87,24 @@ export default function Dock() {
           <span className="mx-1 h-6 w-px bg-white/10" />
 
           <ActionIcon
+            component={Link}
+            href="/profile"
             size={44}
             radius="xl"
             variant="subtle"
             color="gray"
-            aria-label="Settings"
-            onClick={() => setSettingsOpen(true)}
-            className="text-fg-muted hover:text-fg"
+            aria-label="Profile"
+            aria-current={onProfile ? "page" : undefined}
+            className={
+              onProfile
+                ? "bg-white/10 text-accent hover:bg-white/10"
+                : "text-fg-muted hover:text-fg"
+            }
           >
-            <IconSettings size={20} />
+            <IconUserCircle size={22} />
           </ActionIcon>
         </div>
       </nav>
-      <SettingsSheet
-        opened={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-      />
     </>
   );
 }

@@ -3,6 +3,7 @@ import pluralize from "pluralize";
 import { RunData } from "@/lib/interfaces";
 import { calculateYearLongestStreak, isLeapYear } from "@/lib/utils";
 import EffortDot from "./EffortDot";
+import StatTile from "./StatTile";
 import WeekdayRhythm from "./WeekdayRhythm";
 import YearPace from "./YearPace";
 
@@ -36,33 +37,6 @@ function calculateYearStats(runs: RunData[], year: number) {
     longestStreakOfYear: calculateYearLongestStreak(runs, year),
     monthly,
   };
-}
-
-function StatTile({
-  label,
-  value,
-  detail,
-  icon,
-}: {
-  label: string;
-  value: string | number;
-  detail?: string;
-  icon?: React.ReactNode;
-}) {
-  return (
-    <div className="tile flex flex-col gap-3 rounded-2xl p-4">
-      <div className="flex items-center justify-between">
-        <p className="eyebrow">{label}</p>
-        {icon}
-      </div>
-      <div className="flex items-baseline gap-1.5">
-        <span className="font-mono text-3xl leading-none font-medium tracking-tighter text-white tabular-nums">
-          {value}
-        </span>
-        {detail && <span className="text-sm text-white/45">{detail}</span>}
-      </div>
-    </div>
-  );
 }
 
 export default function Stats({

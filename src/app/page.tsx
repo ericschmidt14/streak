@@ -1,11 +1,12 @@
-"use client";
-import App from "@/components/App";
-import { StreakProvider } from "@/context/StreakContext";
+import AppShell from "@/components/AppShell";
+import Hero from "@/components/Hero";
+import YearPanel from "@/components/YearPanel";
 
 export default function Home() {
   return (
-    <StreakProvider>
-      <App />
-    </StreakProvider>
+    <AppShell>
+      <Hero />
+      <YearPanel />
+    </AppShell>
   );
 }
