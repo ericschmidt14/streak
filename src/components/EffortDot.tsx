@@ -24,10 +24,13 @@ export default function EffortDot({
   effort,
   tone,
   unit = 4,
+  color,
   className = "",
 }: {
   effort?: number;
   tone: DotTone;
+  /** Overrides the tone's fill, e.g. to match a chart series. */
+  color?: string;
   /** Pixel size per effort step. */
   unit?: number;
   className?: string;
@@ -37,7 +40,12 @@ export default function EffortDot({
   return (
     <span
       className={`block shrink-0 rounded-full transition-all duration-300 ${className}`}
-      style={{ width: size, height: size, ...toneStyles[tone] }}
+      style={{
+        width: size,
+        height: size,
+        ...toneStyles[tone],
+        ...(color && { background: color }),
+      }}
     />
   );
 }

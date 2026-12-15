@@ -122,11 +122,16 @@ export default function Stats({
               ),
           )}
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="flex justify-start gap-6">
           {distribution.map((d, i) => (
             <div key={d.label} className="flex items-center gap-3">
               <span className="flex size-6 items-center justify-center">
-                <EffortDot effort={i * 2 + 1} tone="run" unit={3} />
+                <EffortDot
+                  effort={i * 2 + 1}
+                  tone="run"
+                  unit={3}
+                  color={d.color}
+                />
               </span>
               <div className="flex flex-col">
                 <span className="font-mono text-lg leading-tight text-white tabular-nums">
