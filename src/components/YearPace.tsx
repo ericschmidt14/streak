@@ -1,9 +1,9 @@
 "use client";
+import { RunData } from "@/lib/interfaces";
+import { isLeapYear } from "@/lib/utils";
 import dayjs from "dayjs";
 import pluralize from "pluralize";
 import { useRef, useState } from "react";
-import { RunData } from "@/lib/interfaces";
-import { isLeapYear } from "@/lib/utils";
 
 const monthInitials = "JFMAMJJASOND".split("");
 
@@ -73,9 +73,8 @@ export default function YearPace({
     <>
       <span className={diff > 0 ? "font-medium text-accent" : "text-fg"}>
         {Math.abs(diff)} {pluralize("run", Math.abs(diff))}{" "}
-        {diff > 0 ? "ahead of" : "behind"}
+        {diff > 0 ? "ahead of" : "behind"} {year - 1}
       </span>{" "}
-      {year - 1}
       {atThisPoint}.
     </>
   );
@@ -122,7 +121,9 @@ export default function YearPace({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="text-sm font-medium text-white/80">Year-over-year pace</h3>
+        <h3 className="text-sm font-medium text-white/80">
+          Year-over-year pace
+        </h3>
         <p className="eyebrow">Cumulative runs</p>
       </div>
 
@@ -166,8 +167,16 @@ export default function YearPace({
         >
           <defs>
             <linearGradient id="pace-fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0" />
+              <stop
+                offset="0%"
+                stopColor="var(--color-accent)"
+                stopOpacity="0.25"
+              />
+              <stop
+                offset="100%"
+                stopColor="var(--color-accent)"
+                stopOpacity="0"
+              />
             </linearGradient>
           </defs>
 
@@ -226,13 +235,19 @@ export default function YearPace({
             {hover.previous !== null && (
               <span
                 className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg-muted ring-2 ring-ink"
-                style={{ left: `${toX(hover.day)}%`, top: `${toY(hover.previous)}%` }}
+                style={{
+                  left: `${toX(hover.day)}%`,
+                  top: `${toY(hover.previous)}%`,
+                }}
               />
             )}
             {hover.current !== null && (
               <span
                 className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-(--glow-accent) ring-2 ring-ink"
-                style={{ left: `${toX(hover.day)}%`, top: `${toY(hover.current)}%` }}
+                style={{
+                  left: `${toX(hover.day)}%`,
+                  top: `${toY(hover.current)}%`,
+                }}
               />
             )}
             <PaceTooltip
@@ -277,10 +292,15 @@ function PaceTooltip({
   current: number | null;
   previous: number | null;
 }) {
-  const diff = current !== null && previous !== null ? current - previous : null;
+  const diff =
+    current !== null && previous !== null ? current - previous : null;
   // Keep the tooltip inside the chart near the edges.
   const align =
-    x < 20 ? "translate-x-0" : x > 80 ? "-translate-x-full" : "-translate-x-1/2";
+    x < 20
+      ? "translate-x-0"
+      : x > 80
+        ? "-translate-x-full"
+        : "-translate-x-1/2";
 
   return (
     <div

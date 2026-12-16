@@ -9,7 +9,13 @@ A minimal, dark-only web app for tracking a daily running streak. Log one run pe
 - **Daily log** – one tap on "Log run" records today's run; tap any past day to add, edit or delete a run.
 - **Effort levels** – Easy, Moderate or Hard, shown as dot size throughout the app.
 - **Streaks** – current and longest streak, plus how many days are left to beat your record.
-- **Three views** – a year grid, a monthly calendar and a statistics view (effort mix, monthly effort, best streak per year). The last-used view is remembered.
+- **Three views** – a year grid, a monthly calendar and a statistics view. The last-used view is remembered.
+- **Statistics** – per selected year:
+  - **Year-over-year pace** – cumulative runs compared with the previous year; hover, press or use the arrow keys to see both totals for any day.
+  - **Weekday rhythm** – how often you run on each weekday, with your strongest day highlighted.
+  - **Effort mix** and **monthly effort**.
+- **Milestones** – all-time goals for total runs, longest streak, perfect weeks and perfect months (a run on every day of a finished week or month). Newly reached milestones show up as a chip on the home screen for a week.
+- **Profile** – a separate page (`/profile`) with all-time stats (run rate, runs per week, active years), your milestones and account settings.
 - **Accounts** – email/password sign-up via Supabase; runs are stored per user.
 - **Installable** – ships a web app manifest and icons, so it can be added to the home screen as a PWA.
 
@@ -89,10 +95,10 @@ Open [http://localhost:3000](http://localhost:3000) and create an account.
 
 ```text
 src/
-├── app/          # Next.js routes, root layout and global styles
+├── app/          # Routes (/ and /profile), root layout and global styles
 ├── components/   # UI components (dock, sheets, year grid, stats, …)
 ├── context/      # StreakContext: auth, runs and derived streak data
-└── lib/          # Theme, config, types, static data and streak calculations
+└── lib/          # Theme, config, types, static data, streak and milestone calculations
 ```
 
 ## Design
@@ -104,3 +110,5 @@ In the grid and calendar, dot **size** shows effort and dot **style** shows stre
 - solid orange: current streak
 - orange ring: longest streak
 - solid orange with a ring: both
+
+Icons always use opaque colors (the `text-fg-*` classes), because semi-transparent strokes look darker where they overlap.
