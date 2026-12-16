@@ -36,9 +36,10 @@
   --color-fg-disabled: #414241;
   --color-ink: #080908; /* app background */
 
-  --animate-drift-a: drift-a 28s ease-in-out infinite alternate;
-  --animate-drift-b: drift-b 34s ease-in-out infinite alternate;
-  --animate-drift-c: drift-c 40s ease-in-out infinite alternate;
+  --animate-drift-a: drift-a 16s ease-in-out infinite alternate;
+  --animate-drift-b: drift-b 20s ease-in-out infinite alternate;
+  --animate-drift-c: drift-c 24s ease-in-out infinite alternate;
+  --animate-glow-pulse: glow-pulse 8s ease-in-out infinite;
   --animate-breathe: breathe 1.8s ease-in-out infinite;
 }
 
@@ -260,28 +261,41 @@ body {
 
 @keyframes drift-a {
   from {
-    transform: translate3d(-10%, -6%, 0) scale(1);
+    transform: translate3d(-12%, -8%, 0);
   }
   to {
-    transform: translate3d(12%, 8%, 0) scale(1.15);
+    transform: translate3d(22%, 16%, 0);
   }
 }
 
 @keyframes drift-b {
   from {
-    transform: translate3d(8%, 10%, 0) scale(1.1);
+    transform: translate3d(10%, 14%, 0);
   }
   to {
-    transform: translate3d(-12%, -4%, 0) scale(0.95);
+    transform: translate3d(-24%, -12%, 0);
   }
 }
 
 @keyframes drift-c {
   from {
-    transform: translate3d(0, 0, 0) scale(0.9);
+    transform: translate3d(-10%, 0, 0);
   }
   to {
-    transform: translate3d(-8%, 12%, 0) scale(1.1);
+    transform: translate3d(18%, -20%, 0);
+  }
+}
+
+/* Background glows: swell and brighten, then settle */
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
   }
 }
 
