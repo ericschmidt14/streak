@@ -192,7 +192,7 @@ function AccountSection() {
           href="mailto:streak@ericschmidt.de"
           className="transition-colors hover:text-fg-muted"
         >
-          Created with ☕️ & 🖤 by E R I C S C H M I D T
+          Created by E R I C S C H M I D T
         </a>
       </footer>
     </section>
