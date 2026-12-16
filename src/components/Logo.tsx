@@ -10,10 +10,16 @@ export default function Logo({
   className?: string;
 }) {
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <Image src="/logo.svg" alt="Streak" width={size} height={size} priority />
+    <div
+      className={`flex items-center ${className}`}
+      style={{ gap: size * 0.28 }}
+    >
+      <Image src="/app-icon.svg" alt="Streak" width={size} height={size} priority />
       {withWordmark && (
-        <span className="text-[1.05rem] font-semibold tracking-tight text-white/90">
+        <span
+          className="leading-none font-semibold tracking-tight text-white/90"
+          style={{ fontSize: size * 0.6 }}
+        >
           streak
         </span>
       )}

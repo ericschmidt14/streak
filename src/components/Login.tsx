@@ -24,7 +24,7 @@ export default function Login() {
   return (
     <div className="flex min-h-dvh w-full flex-col items-center justify-center gap-10 px-4 py-12">
       <div className="flex flex-col items-center gap-6 text-center">
-        <Logo size={44} />
+        <Logo size={32} withWordmark />
         <h1 className="font-serif text-5xl leading-[0.95] tracking-tight text-white md:text-6xl">
           Show up.
           <br />
