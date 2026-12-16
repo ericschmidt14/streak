@@ -178,23 +178,40 @@ body {
     padding: 0;
   }
 
-  .dock-switch .mantine-SegmentedControl-indicator {
+  /* Shared look for every dock item: segments and the profile link */
+  .dock-switch .mantine-SegmentedControl-indicator,
+  .dock-item[aria-current="page"] {
     background: rgb(255 255 255 / 0.1);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
     border-radius: 9999px;
   }
 
-  .dock-switch .mantine-SegmentedControl-label {
+  .dock-switch .mantine-SegmentedControl-label,
+  .dock-item {
     color: var(--color-fg-subtle);
     padding: 0.625rem 0.875rem;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: 9999px;
+    transition: color 150ms ease;
+  }
+
+  .dock-switch .mantine-SegmentedControl-label:hover,
+  .dock-item:hover {
+    color: var(--color-fg);
   }
 
   .dock-switch .mantine-SegmentedControl-label[data-active],
-  .dock-switch .mantine-SegmentedControl-label[data-active]:hover {
+  .dock-switch .mantine-SegmentedControl-label[data-active]:hover,
+  .dock-item[aria-current="page"],
+  .dock-item[aria-current="page"]:hover {
     color: var(--color-accent);
+  }
+
+  .dock-item:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   /* Bottom sheet */

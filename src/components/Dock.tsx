@@ -1,5 +1,5 @@
 "use client";
-import { ActionIcon, SegmentedControl, Tooltip } from "@mantine/core";
+import { SegmentedControl } from "@mantine/core";
 import {
   IconCalendarMonth,
   IconChartBar,
@@ -60,11 +60,9 @@ export default function Dock() {
             data={views.map((v) => ({
               value: v.value,
               label: (
-                <Tooltip label={v.label} openDelay={400}>
-                  <span aria-label={v.label} className="flex">
-                    {v.icon}
-                  </span>
-                </Tooltip>
+                <span aria-label={v.label} className="flex">
+                  {v.icon}
+                </span>
               ),
             }))}
           />
@@ -74,7 +72,7 @@ export default function Dock() {
           <button
             type="button"
             onClick={openToday}
-            className={`flex h-11 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold transition-all duration-200 active:scale-95 ${
+            className={`flex h-10 items-center gap-2 rounded-full pr-5 pl-4 text-sm font-semibold transition-all duration-200 active:scale-95 ${
               ranToday
                 ? "bg-accent/12 text-accent hover:bg-accent/20"
                 : "bg-accent text-ink shadow-[0_0_24px_rgb(255_138_61/0.35)] hover:bg-[#ffa46b]"
@@ -86,23 +84,14 @@ export default function Dock() {
 
           <span className="mx-1 h-6 w-px bg-white/10" />
 
-          <ActionIcon
-            component={Link}
+          <Link
             href="/profile"
-            size={44}
-            radius="xl"
-            variant="subtle"
-            color="gray"
             aria-label="Profile"
             aria-current={onProfile ? "page" : undefined}
-            className={
-              onProfile
-                ? "bg-white/10 text-accent hover:bg-white/10"
-                : "text-fg-muted hover:text-fg"
-            }
+            className="dock-item"
           >
-            <IconUserCircle size={22} />
-          </ActionIcon>
+            <IconUserCircle size={20} />
+          </Link>
         </div>
       </nav>
     </>

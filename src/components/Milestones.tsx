@@ -1,6 +1,6 @@
 import {
-  IconBolt,
   IconCalendarCheck,
+  IconCalendarWeek,
   IconFlame,
   IconRun,
 } from "@tabler/icons-react";
@@ -11,8 +11,8 @@ import { getMilestones, isNewMilestone, MilestoneKey } from "@/lib/milestones";
 const icons: Record<MilestoneKey, React.ReactNode> = {
   runs: <IconRun size={18} />,
   streak: <IconFlame size={18} />,
+  weeks: <IconCalendarWeek size={18} />,
   months: <IconCalendarCheck size={18} />,
-  hard: <IconBolt size={18} />,
 };
 
 /** Short date; the year is only shown when it isn't the current one. */

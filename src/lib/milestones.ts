@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { RunData } from "./interfaces";
 
-export type MilestoneKey = "runs" | "streak" | "months" | "hard";
+export type MilestoneKey = "runs" | "streak" | "weeks" | "months";
 
 /** A point in time at which a category's value grew. */
 interface Progress {
@@ -39,16 +39,16 @@ const definitions: {
     tiers: [7, 30, 100, 365],
   },
   {
+    key: "weeks",
+    label: "Perfect weeks",
+    unit: ["week", "weeks"],
+    tiers: [1, 4, 12, 52],
+  },
+  {
     key: "months",
     label: "Perfect months",
     unit: ["month", "months"],
     tiers: [1, 3, 6, 12],
-  },
-  {
-    key: "hard",
-    label: "Hard runs",
-    unit: ["run", "runs"],
-    tiers: [10, 25, 50, 100],
   },
 ];
 
@@ -56,10 +56,29 @@ function runsProgress(sorted: RunData[]): Progress[] {
   return sorted.map((run, i) => ({ date: run.date, value: i + 1 }));
 }
 
-function hardProgress(sorted: RunData[]): Progress[] {
-  return sorted
-    .filter((run) => run.effort >= 5)
-    .map((run, i) => ({ date: run.date, value: i + 1 }));
+/** Completed Monday–Sunday weeks with a run on every single day. */
+function weeksProgress(sorted: RunData[]): Progress[] {
+  const daysPerWeek = new Map<string, number>();
+  for (const run of sorted) {
+    const date = dayjs(run.date);
+    // Monday of the run's week (dayjs weeks start on Sunday).
+    const monday = date.subtract((date.day() + 6) % 7, "day");
+    const key = monday.format("YYYY-MM-DD");
+    daysPerWeek.set(key, (daysPerWeek.get(key) ?? 0) + 1);
+  }
+
+  const today = dayjs();
+  const events: Progress[] = [];
+  for (const [monday, count] of daysPerWeek) {
+    const sunday = dayjs(monday).add(6, "day");
+    if (count === 7 && sunday.isBefore(today, "day")) {
+      events.push({
+        date: sunday.format("YYYY-MM-DD"),
+        value: events.length + 1,
+      });
+    }
+  }
+  return events;
 }
 
 /** Every day the all-time longest streak grew. */
@@ -109,8 +128,8 @@ export function getMilestones(runs: RunData[]): MilestoneCategory[] {
   const progress: Record<MilestoneKey, Progress[]> = {
     runs: runsProgress(sorted),
     streak: streakProgress(sorted),
+    weeks: weeksProgress(sorted),
     months: monthsProgress(sorted),
-    hard: hardProgress(sorted),
   };
 
   return definitions.map((def) => {
@@ -140,8 +159,8 @@ export function isNewMilestone(date: string) {
 const chipLabels: Record<MilestoneKey, (tier: number) => string> = {
   runs: (n) => `${n} runs`,
   streak: (n) => `${n}-day streak`,
+  weeks: (n) => `${n} perfect ${n === 1 ? "week" : "weeks"}`,
   months: (n) => `${n} perfect ${n === 1 ? "month" : "months"}`,
-  hard: (n) => `${n} hard runs`,
 };
 
 export interface RecentMilestone {
