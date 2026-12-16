@@ -1,4 +1,6 @@
 "use client";
+import { useStreakContext } from "@/context/StreakContext";
+import { isValidEmail } from "@/lib/utils";
 import { Button, PasswordInput, TextInput } from "@mantine/core";
 import {
   IconAlertCircle,
@@ -8,8 +10,6 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import { useState } from "react";
-import { useStreakContext } from "@/context/StreakContext";
-import { isValidEmail } from "@/lib/utils";
 import EffortDot from "./EffortDot";
 import Logo from "./Logo";
 
@@ -31,11 +31,11 @@ export default function Login() {
           <span className="text-white/50 italic">Every day.</span>
         </h1>
         <div className="flex items-center gap-1.5" aria-hidden>
-          {[1, 1, 3, 1, 5, 3, 1].map((e, i) => (
+          {[1, 1, 3, 1, 5, 3, 1, 1].map((e, i) => (
             <EffortDot
               key={i}
               effort={e}
-              tone={i < 4 ? "longest" : "current"}
+              tone={i > 6 ? "empty" : "current"}
               unit={2.5}
             />
           ))}
@@ -54,7 +54,9 @@ export default function Login() {
         }}
       >
         <div className="flex flex-col gap-1">
-          <p className="eyebrow">{hasAccount ? "Welcome back" : "Get started"}</p>
+          <p className="eyebrow">
+            {hasAccount ? "Welcome back" : "Get started"}
+          </p>
           <h2 className="text-xl font-semibold tracking-tight text-white">
             {hasAccount ? "Sign in to your streak" : "Create your account"}
           </h2>
