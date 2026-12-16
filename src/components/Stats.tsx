@@ -13,6 +13,21 @@ const effortShades = {
   hard: "var(--color-accent)",
 };
 
+/** Surface for a chart, matching the stat tiles above it. */
+function ChartTile({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`tile rounded-2xl p-4 md:p-5 ${className}`}>
+      {children}
+    </section>
+  );
+}
+
 function calculateYearStats(runs: RunData[], year: number) {
   const daysInYear = isLeapYear(year) ? 366 : 365;
   const yearRuns = runs.filter((run) => dayjs(run.date).year() === year);
@@ -62,7 +77,7 @@ export default function Stats({
   ];
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile
           label="Runs"
@@ -81,50 +96,63 @@ export default function Stats({
         />
       </div>
 
-      <YearPace year={year} runs={runs} />
+      <ChartTile>
+        <YearPace year={year} runs={runs} />
+      </ChartTile>
 
-      <div className="flex flex-col gap-4">
-        <h3 className="text-sm font-medium text-white/80">Effort mix</h3>
-        <div className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-white/6">
-          {distribution.map(
-            (d) =>
-              d.count > 0 && (
-                <div
-                  key={d.label}
-                  className="h-full rounded-full transition-all duration-700"
-                  style={{
-                    width: `${(d.count / stats.daysInYear) * 100}%`,
-                    background: d.color,
-                  }}
-                />
-              ),
-          )}
-        </div>
-        <div className="flex justify-start gap-6">
-          {distribution.map((d, i) => (
-            <div key={d.label} className="flex items-center gap-3">
-              <span className="flex size-6 items-center justify-center">
-                <EffortDot
-                  effort={i * 2 + 1}
-                  tone="run"
-                  unit={3}
-                  color={d.color}
-                />
-              </span>
-              <div className="flex flex-col">
+      <div className="grid gap-3 md:grid-cols-2">
+        <ChartTile className="flex flex-col gap-4">
+          <h3 className="text-sm font-medium text-white/80">Effort mix</h3>
+          <div className="flex h-2.5 gap-1 overflow-hidden rounded-full bg-white/6">
+            {distribution.map(
+              (d) =>
+                d.count > 0 && (
+                  <div
+                    key={d.label}
+                    className="h-full rounded-full transition-all duration-700"
+                    style={{
+                      width: `${(d.count / stats.daysInYear) * 100}%`,
+                      background: d.color,
+                    }}
+                  />
+                ),
+            )}
+          </div>
+          <ul className="mt-auto flex flex-col divide-y divide-white/6">
+            {distribution.map((d, i) => (
+              <li
+                key={d.label}
+                className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+              >
+                <span className="flex size-6 items-center justify-center">
+                  <EffortDot
+                    effort={i * 2 + 1}
+                    tone="run"
+                    unit={3}
+                    color={d.color}
+                  />
+                </span>
+                <span className="flex-1 text-sm text-fg-muted">{d.label}</span>
                 <span className="font-mono text-lg leading-tight text-white tabular-nums">
                   {d.count}
                 </span>
-                <span className="text-xs text-white/45">{d.label}</span>
-              </div>
-            </div>
-          ))}
-        </div>
+                <span className="w-10 text-right font-mono text-xs text-fg-subtle tabular-nums">
+                  {stats.totalRuns
+                    ? Math.round((d.count / stats.totalRuns) * 100)
+                    : 0}
+                  %
+                </span>
+              </li>
+            ))}
+          </ul>
+        </ChartTile>
+
+        <ChartTile>
+          <WeekdayRhythm year={year} runs={runs} />
+        </ChartTile>
       </div>
 
-      <WeekdayRhythm year={year} runs={runs} />
-
-      <div className="flex flex-col gap-4">
+      <ChartTile className="flex flex-col gap-4">
         <div className="flex items-baseline justify-between">
           <h3 className="text-sm font-medium text-white/80">Monthly effort</h3>
           <p className="eyebrow">Combined effort score</p>
@@ -162,7 +190,7 @@ export default function Stats({
             );
           })}
         </div>
-      </div>
+      </ChartTile>
     </div>
   );
 }

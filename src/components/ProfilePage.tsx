@@ -1,8 +1,10 @@
 "use client";
+import { useStreakContext } from "@/context/StreakContext";
+import { APP_VERSION } from "@/lib/config";
+import { RunData } from "@/lib/interfaces";
 import { Button, PasswordInput, TextInput } from "@mantine/core";
 import {
   IconAlertCircle,
-  IconArrowLeft,
   IconAt,
   IconBrandGithub,
   IconLock,
@@ -10,12 +12,8 @@ import {
   IconUser,
 } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import Link from "next/link";
 import pluralize from "pluralize";
 import { useState } from "react";
-import { useStreakContext } from "@/context/StreakContext";
-import { APP_VERSION } from "@/lib/config";
-import { RunData } from "@/lib/interfaces";
 import Milestones from "./Milestones";
 import StatTile from "./StatTile";
 
@@ -42,29 +40,24 @@ export default function ProfilePage() {
 
   return (
     <>
-      <section className="flex flex-col gap-4 pt-2">
-        <Link
-          href="/"
-          className="flex w-fit items-center gap-1.5 text-sm text-fg-subtle transition-colors hover:text-fg-muted"
-        >
-          <IconArrowLeft size={16} />
-          Overview
-        </Link>
-        <div className="flex flex-col gap-1">
-          <p className="eyebrow">
-            {stats
-              ? `Running since ${stats.first.format("MMMM YYYY")}`
-              : "Profile"}
-          </p>
-          <h1 className="font-serif text-4xl leading-tight tracking-tight text-white md:text-5xl">
-            {name || "Your profile"}
-          </h1>
-        </div>
+      <section className="flex flex-col gap-1">
+        <p className="eyebrow">
+          {stats
+            ? `Running since ${stats.first.format("MMMM YYYY")}`
+            : "Profile"}
+        </p>
+        <h1 className="font-serif text-4xl leading-tight tracking-tight text-white md:text-5xl">
+          {name || "Your profile"}
+        </h1>
       </section>
 
       {stats && (
         <section className="grid grid-cols-3 gap-3 md:gap-4">
-          <StatTile surface="glass" label="Run rate" value={`${stats.runRate}%`} />
+          <StatTile
+            surface="glass"
+            label="Run rate"
+            value={`${stats.runRate}%`}
+          />
           <StatTile surface="glass" label="Per week" value={stats.perWeek} />
           <StatTile
             surface="glass"
