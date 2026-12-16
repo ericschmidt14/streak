@@ -9,18 +9,19 @@ import React, {
   useState,
 } from "react";
 import { VIEW_STORAGE_KEY } from "@/lib/config";
-import {
-  RunData,
-  StreakResult,
-  UserData,
-  ViewMode,
-} from "@/lib/interfaces";
+import { RunData, StreakResult, UserData, ViewMode } from "@/lib/interfaces";
 import { getStreaks } from "@/lib/utils";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 );
+
+export interface AccountChanges {
+  displayName?: string;
+  email?: string;
+  password?: string;
+}
 
 interface StreakContextValue extends StreakResult {
   runs: RunData[];
@@ -31,15 +32,12 @@ interface StreakContextValue extends StreakResult {
   signUp: (
     email: string,
     password: string,
-    displayName: string
+    displayName: string,
   ) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  updateUserDetails: (
-    displayName: string,
-    email: string,
-    password: string
-  ) => Promise<void>;
+  /** Updates only the given fields and returns the error, if any. */
+  updateAccount: (changes: AccountChanges) => Promise<AuthError | null>;
   user: User | null;
   error: AuthError | null;
   loading: boolean;
@@ -71,7 +69,7 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
   const [runs, setRuns] = useState<RunData[]>([]);
   const [selectedRun, setSelectedRun] = useState<RunData | null>(null);
   const [currentYear, setCurrentYear] = useState<number>(
-    new Date().getFullYear()
+    new Date().getFullYear(),
   );
 
   const streaks = useMemo<StreakResult>(() => getStreaks(runs), [runs]);
@@ -86,7 +84,7 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
   const signUp = async (
     email: string,
     password: string,
-    displayName: string
+    displayName: string,
   ) => {
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -113,27 +111,20 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
     setError(error);
   };
 
-  const updateUserDetails = async (
-    displayName: string,
-    email: string,
-    password: string
-  ) => {
-    const updateData: UserData = {
-      data: {
-        display_name: displayName,
-      },
-    };
-
-    if (email !== "") {
-      updateData.email = email;
+  const updateAccount = async ({
+    displayName,
+    email,
+    password,
+  }: AccountChanges) => {
+    const updateData: UserData = {};
+    if (displayName !== undefined) {
+      updateData.data = { display_name: displayName };
     }
-
-    if (password !== "") {
-      updateData.password = password;
-    }
+    if (email !== undefined) updateData.email = email;
+    if (password !== undefined) updateData.password = password;
 
     const { error } = await supabase.auth.updateUser(updateData);
-    setError(error);
+    return error;
   };
 
   useEffect(() => {
@@ -148,7 +139,7 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
     const { data: subscription } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setUser(session ? session.user : null);
-      }
+      },
     );
 
     return () => {
@@ -202,7 +193,7 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
 
     setRuns((prevRuns) => {
       const updatedRuns = prevRuns.map((run) =>
-        run.date === newRun.date ? { ...run, ...newRun } : run
+        run.date === newRun.date ? { ...run, ...newRun } : run,
       );
 
       if (!prevRuns.some((run) => run.date === newRun.date)) {
@@ -254,7 +245,7 @@ export const StreakProvider: React.FC<{ children: React.ReactNode }> = ({
         signUp,
         signIn,
         signOut,
-        updateUserDetails,
+        updateAccount,
         user,
         error,
         loading,

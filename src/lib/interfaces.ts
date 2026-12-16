@@ -1,7 +1,7 @@
 export interface UserData {
   email?: string;
   password?: string;
-  data: {
+  data?: {
     display_name: string;
   };
 }
