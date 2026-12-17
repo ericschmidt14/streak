@@ -27,7 +27,7 @@
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#080908",
-  "background_color": "#ff8a3d",
+  "background_color": "#080908",
   "scope": "/",
   "id": "/",
   "orientation": "portrait"

@@ -2,7 +2,6 @@ import AmbientBackground from "@/components/AmbientBackground";
 import Providers from "@/components/Providers";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
-import { appleStartupImages } from "@/lib/splash";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,7 +29,6 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "streak",
-    startupImage: appleStartupImages,
   },
   icons: { apple: "/icons/icon-192x192.png" },
   manifest: "/manifest.json",
