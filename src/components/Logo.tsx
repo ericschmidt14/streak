@@ -14,7 +14,7 @@ export default function Logo({
       className={`flex items-center ${className}`}
       style={{ gap: size * 0.28 }}
     >
-      <Image src="/app-icon.svg" alt="Streak" width={size} height={size} priority />
+      <Image src="/logo.svg" alt="Streak" width={size} height={size} priority />
       {withWordmark && (
         <span
           className="leading-none font-semibold tracking-tight text-white/90"
