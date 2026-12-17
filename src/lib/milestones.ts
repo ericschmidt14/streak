@@ -170,6 +170,35 @@ export interface RecentMilestone {
   label: string;
 }
 
+/** Which unlock to feature first when one run unlocks several. */
+const featureOrder: MilestoneKey[] = ["streak", "months", "weeks", "runs"];
+
+/**
+ * Tiers reached with `after` that weren't reached with `before`, streaks
+ * first, then the biggest tier.
+ */
+export function getNewlyReached(
+  before: RunData[],
+  after: RunData[],
+): RecentMilestone[] {
+  const had = new Set(
+    getMilestones(before).flatMap((c) =>
+      c.reached.map((r) => `${c.key}:${r.tier}`),
+    ),
+  );
+  return getMilestones(after)
+    .flatMap((c) =>
+      c.reached
+        .filter((r) => !had.has(`${c.key}:${r.tier}`))
+        .map((r) => ({ key: c.key, ...r, label: chipLabels[c.key](r.tier) })),
+    )
+    .sort(
+      (a, b) =>
+        featureOrder.indexOf(a.key) - featureOrder.indexOf(b.key) ||
+        b.tier - a.tier,
+    );
+}
+
 /** Tiers reached within the last NEW_FOR_DAYS days, newest first. */
 export function getRecentMilestones(runs: RunData[]): RecentMilestone[] {
   return getMilestones(runs)

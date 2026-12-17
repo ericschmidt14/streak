@@ -41,6 +41,9 @@
   --animate-drift-c: drift-c 24s ease-in-out infinite alternate;
   --animate-glow-pulse: glow-pulse 8s ease-in-out infinite;
   --animate-breathe: breathe 1.8s ease-in-out infinite;
+  --animate-celebrate-pop: celebrate-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-celebrate-ring: celebrate-ring 900ms cubic-bezier(0.2, 0.7, 0.3, 1) 450ms both;
+  --animate-celebrate-rise: celebrate-rise 500ms cubic-bezier(0.2, 0.7, 0.3, 1) 350ms both;
 }
 
 :root {
@@ -308,6 +311,50 @@ body {
   50% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* Run-logged celebration */
+.celebrate-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: celebrate-draw 450ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes celebrate-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes celebrate-pop {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes celebrate-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes celebrate-rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 

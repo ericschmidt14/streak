@@ -11,26 +11,74 @@ import { useState } from "react";
 import { useStreakContext } from "@/context/StreakContext";
 import { disclaimer, effortLevels } from "@/lib/data";
 import { RunData } from "@/lib/interfaces";
+import { getNewlyReached, RecentMilestone } from "@/lib/milestones";
+import Celebration from "./Celebration";
 import EffortDot from "./EffortDot";
 import Sheet from "./Sheet";
 
+interface Celebrating {
+  from: DOMRect;
+  date: string;
+  milestones: RecentMilestone[];
+}
+
 export default function RunSheet() {
-  const { selectedRun, selectRun } = useStreakContext();
+  const { runs, selectedRun, selectRun } = useStreakContext();
+  const [celebrating, setCelebrating] = useState<Celebrating | null>(null);
 
   return (
-    <Sheet
-      opened={!!selectedRun}
-      onClose={() => selectRun(null)}
-      eyebrow={selectedRun && dayjs(selectedRun.date).format("D MMMM YYYY")}
-      title={selectedRun && dayjs(selectedRun.date).format("dddd")}
-    >
-      {/* Remount per date so the form starts from the selected run */}
-      {selectedRun && <RunForm key={selectedRun.date} run={selectedRun} />}
-    </Sheet>
+    <>
+      <Sheet
+        opened={!!selectedRun}
+        onClose={() => selectRun(null)}
+        eyebrow={selectedRun && dayjs(selectedRun.date).format("D MMMM YYYY")}
+        title={selectedRun && dayjs(selectedRun.date).format("dddd")}
+      >
+        {/* Remount per date so the form starts from the selected run */}
+        {selectedRun && (
+          <RunForm
+            key={selectedRun.date}
+            run={selectedRun}
+            onLogged={(from, newRun) =>
+              setCelebrating({
+                from,
+                date: newRun.date,
+                milestones: getNewlyReached(runs, [...runs, newRun]),
+              })
+            }
+          />
+        )}
+      </Sheet>
+      {celebrating && (
+        <Celebration
+          from={celebrating.from}
+          title="Run logged"
+          subtitle={dayjs(celebrating.date).format("dddd, D MMMM")}
+          onCovered={() => selectRun(null)}
+          milestone={
+            celebrating.milestones.length > 0
+              ? {
+                  kind: celebrating.milestones[0].key,
+                  label: celebrating.milestones[0].label,
+                  more: celebrating.milestones.length - 1,
+                }
+              : undefined
+          }
+          onDone={() => setCelebrating(null)}
+        />
+      )}
+    </>
   );
 }
 
-function RunForm({ run }: { run: RunData }) {
+function RunForm({
+  run,
+  onLogged,
+}: {
+  run: RunData;
+  /** Called with the save button's bounds when a new run is logged. */
+  onLogged: (from: DOMRect, newRun: RunData) => void;
+}) {
   const { runs, addRun, removeRun, selectRun } = useStreakContext();
   const [effort, setEffort] = useState(run.effort);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -78,7 +126,9 @@ function RunForm({ run }: { run: RunData }) {
             );
           })}
         </div>
-        <p className="min-h-10 text-sm text-white/60">{selectedLevel.summary}</p>
+        <p className="min-h-10 text-sm text-white/60">
+          {selectedLevel.summary}
+        </p>
 
         <button
           type="button"
@@ -129,9 +179,15 @@ function RunForm({ run }: { run: RunData }) {
           size="lg"
           fullWidth
           leftSection={<IconCheck size={18} />}
-          onClick={() => {
-            addRun({ date: run.date, effort });
-            selectRun(null);
+          onClick={(e) => {
+            const newRun = { date: run.date, effort };
+            addRun(newRun);
+            if (existing) {
+              selectRun(null);
+            } else {
+              // The sheet closes once the celebration covers the screen.
+              onLogged(e.currentTarget.getBoundingClientRect(), newRun);
+            }
           }}
         >
           {existing ? "Update run" : "Save run"}

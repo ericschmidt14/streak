@@ -8,12 +8,25 @@ import dayjs from "dayjs";
 import { RunData } from "@/lib/interfaces";
 import { getMilestones, isNewMilestone, MilestoneKey } from "@/lib/milestones";
 
-const icons: Record<MilestoneKey, React.ReactNode> = {
-  runs: <IconRun size={18} />,
-  streak: <IconFlame size={18} />,
-  weeks: <IconCalendarWeek size={18} />,
-  months: <IconCalendarCheck size={18} />,
-};
+const iconComponents = {
+  runs: IconRun,
+  streak: IconFlame,
+  weeks: IconCalendarWeek,
+  months: IconCalendarCheck,
+} satisfies Record<MilestoneKey, unknown>;
+
+export function MilestoneIcon({
+  kind,
+  size = 18,
+  stroke,
+}: {
+  kind: MilestoneKey;
+  size?: number;
+  stroke?: number;
+}) {
+  const Icon = iconComponents[kind];
+  return <Icon size={size} stroke={stroke} />;
+}
 
 /** Short date; the year is only shown when it isn't the current one. */
 function formatDate(date: string) {
@@ -60,7 +73,7 @@ export default function Milestones({ runs }: { runs: RunData[] }) {
                         : "bg-white/5 text-fg-faint"
                     }`}
                   >
-                    {icons[c.key]}
+                    <MilestoneIcon kind={c.key} />
                   </span>
                   <p className="eyebrow">{c.label}</p>
                 </div>
